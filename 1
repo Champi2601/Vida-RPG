@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>RPG de Vida</title>
+<style>
+body { font-family: Arial; background: #111; color: #eee; text-align: center; }
+button { margin: 5px; padding: 10px; }
+</style>
+</head>
+<body>
+
+<h1>🧬 RPG de Vida</h1>
+
+<div id="stats"></div>
+
+<h2>Entrenar</h2>
+<button onclick="train('fuerza')">💪 Fuerza</button>
+<button onclick="train('agilidad')">⚡ Agilidad</button>
+<button onclick="train('inteligencia')">🧠 Inteligencia</button>
+<button onclick="train('manual')">🛠️ Manual</button>
+
+<h2>Estudiar</h2>
+<button onclick="study('secundaria')">📚 Secundaria</button>
+<button onclick="study('universidad')">🎓 Universidad</button>
+
+<h2>Trabajar</h2>
+<div id="jobs"></div>
+
+<h2>Relaciones</h2>
+<button onclick="improveRelation()">❤️ Mejorar relación</button>
+
+<br><br>
+<button onclick="saveGame()">💾 Guardar</button>
+<button onclick="loadGame()">📂 Cargar</button>
+
+<script>
+let player = {
+    dinero: 100,
+    fuerza: 1,
+    agilidad: 1,
+    inteligencia: 1,
+    manual: 1,
+    estudios: [],
+    relaciones: 0
+};
+
+const jobs = [
+    { nombre: "Obrero", req: { manual: 2 }, pago: 50 },
+    { nombre: "Deportista", req: { fuerza: 3, agilidad: 2 }, pago: 80 },
+    { nombre: "Oficinista", req: { inteligencia: 3 }, pago: 100 },
+    { nombre: "Ingeniero", req: { inteligencia: 5 }, estudio: "universidad", pago: 200 }
+];
+
+function render() {
+    document.getElementById("stats").innerHTML = `
+        💰 Dinero: ${player.dinero}<br>
+        💪 Fuerza: ${player.fuerza}<br>
+        ⚡ Agilidad: ${player.agilidad}<br>
+        🧠 Inteligencia: ${player.inteligencia}<br>
+        🛠️ Manual: ${player.manual}<br>
+        🎓 Estudios: ${player.estudios.join(", ") || "Ninguno"}<br>
+        ❤️ Relaciones: ${player.relaciones}
+    `;
+
+    let jobHTML = "";
+    jobs.forEach(job => {
+        if (canWork(job)) {
+            jobHTML += `<button onclick="work('${job.nombre}')">${job.nombre} (+${job.pago})</button>`;
+        }
+    });
+    document.getElementById("jobs").innerHTML = jobHTML;
+}
+
+function train(stat) {
+    player[stat]++;
+    render();
+}
+
+function study(type) {
+    if (!player.estudios.includes(type)) {
+        player.estudios.push(type);
+    }
+    render();
+}
+
+function canWork(job) {
+    for (let stat in job.req) {
+        if (player[stat] < job.req[stat]) return false;
+    }
+    if (job.estudio && !player.estudios.includes(job.estudio)) return false;
+    return true;
+}
+
+function work(nombre) {
+    let job = jobs.find(j => j.nombre === nombre);
+    player.dinero += job.pago + player.relaciones * 2;
+    render();
+}
+
+function improveRelation() {
+    player.relaciones++;
+    render();
+}
+
+function saveGame() {
+    localStorage.setItem("rpg_save", JSON.stringify(player));
+    alert("Juego guardado");
+}
+
+function loadGame() {
+    let data = localStorage.getItem("rpg_save");
+    if (data) {
+        player = JSON.parse(data);
+        render();
+    }
+}
+
+render();
+</script>
+
+</body>
+</html>
